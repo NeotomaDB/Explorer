@@ -19,6 +19,9 @@
         <div title="Access Embargoed Data" data-dojo-type="dijit/form/DropDownButton" data-dojo-props="showLabel:false, iconClass:'keyIcon'" data-dojo-attach-point="tokensDropDownButton" style="float:right;">
             <div data-dojo-type="dijit/TooltipDialog" data-dojo-attach-point="tokensTTDialog" data-dojo-attach-event="onShow:tokensShow, onHide:tokensHide">
                 <div data-dojo-type="neotoma/form/Tokens" data-dojo-attach-point="tokensForm" style="height:210px;width:275px;"></div>
+                <p style="margin: 5px 0 10px 0; width:275px;">Access to and use of embargoed data requires permission. Review the
+                    <a href="https://www.neotomadb.org/data/data-use-and-embargo-policy" target="_blank" rel="noopener noreferrer" style="color: #3366cc;text-decoration: none">Data Use and Embargo Policy</a>.
+                </p>
                 <button type="button" data-dojo-type="dijit/form/Button" data-dojo-attach-event="onClick:tokensCloseClick">Close</button>
             </div>
         </div>       
