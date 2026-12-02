@@ -640,6 +640,39 @@ p.cite {
     user-select: none;
 }
 
+.datasetExplorerResizeHandle {
+    position: absolute;
+    z-index: 10;
+}
+
+.datasetExplorerResizeHandleLeft {
+    bottom: 8px;
+    cursor: ew-resize;
+    left: 0;
+    top: 28px;
+    width: 8px;
+}
+
+.datasetExplorerResizeHandleRight {
+    bottom: 8px;
+    cursor: ew-resize;
+    right: 0;
+    top: 28px;
+    width: 8px;
+}
+
+.datasetExplorerResizeHandleBottom {
+    bottom: 0;
+    cursor: ns-resize;
+    height: 8px;
+    left: 8px;
+    right: 8px;
+}
+
+.datasetExplorerResizing {
+    user-select: none;
+}
+
 .siteDatasetsGrid {
     margin: 0 15px 20px 20px;
     min-height: 90px;
