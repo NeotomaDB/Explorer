@@ -523,7 +523,10 @@
                             ageyoungest: rec.ageyoungest || rec.minage,
                             datasets: rec.datasets
                         };
-                        var pt = new ol.geom.Point([rec.longitude, rec.latitude]).transform("EPSG:4326", "EPSG:3857");
+                        var pt = new ol.geom.Point([rec.longitude, rec.latitude]).transform(
+                            "EPSG:4326",
+                            dojo.config.map.getView().getProjection()
+                        );
 
                         features.push(new ol.Feature(
                           {
@@ -756,7 +759,11 @@
 
                 // get projected extent coordinates
                 var ext = ol.extent.boundingExtent([[minx, miny], [maxx, maxy]]);
-                ext = ol.proj.transformExtent(ext, ol.proj.get('EPSG:4326'), ol.proj.get('EPSG:3857'));
+                ext = ol.proj.transformExtent(
+                    ext,
+                    ol.proj.get('EPSG:4326'),
+                    dojo.config.map.getView().getProjection()
+                );
 
                 // zoom map
                 dojo.config.map.getView().fit(ext, { duration: 1000, padding: [15,15,15,15], maxZoom: 10 });
@@ -851,7 +858,11 @@
 
               // get projected extent coordinates
               var ext = ol.extent.boundingExtent([[minx, miny], [maxx, maxy]]);
-              ext = ol.proj.transformExtent(ext, ol.proj.get('EPSG:4326'), ol.proj.get('EPSG:3857'));
+              ext = ol.proj.transformExtent(
+                  ext,
+                  ol.proj.get('EPSG:4326'),
+                  dojo.config.map.getView().getProjection()
+              );
 
               // zoom map
               dojo.config.map.getView().fit(ext, { duration: 1000, padding: [15,15,15,15], maxZoom: 10 });

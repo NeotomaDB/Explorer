@@ -9,6 +9,29 @@
       registry, domClass, domGeometry, script, domConstruct,
        exExport, neotoma, on, config, popup,
         has, xhr) {
+        var MERCATOR_PROJECTION = "EPSG:3857";
+
+        var getModernRangeLayer = function () {
+            var modernRangeLayer = null;
+            dojo.config.map.getLayers().forEach(function (layer) {
+                if (layer.get("id") === "ModernRange") {
+                    modernRangeLayer = layer;
+                }
+            });
+            return modernRangeLayer;
+        };
+
+        var modernRangeCanDisplay = function () {
+            return dojo.config.map.getView().getProjection().getCode() === MERCATOR_PROJECTION;
+        };
+
+        var updateModernRangeVisibility = function (display) {
+            var modernRangeLayer = getModernRangeLayer();
+            if (modernRangeLayer) {
+                modernRangeLayer.setVisible(Boolean(display) && modernRangeCanDisplay());
+            }
+        };
+
         // define function for when modern range loads
         var modernRangeLoaded = function (response) {
             try {
@@ -27,11 +50,12 @@
                 // define range features
                 var features = geoJSONFormat.readFeatures(geoJSON, {
                     dataProjection: 'EPSG:4326',
-                    featureProjection: dojo.config.map.getView().getProjection()
+                    // Modern Ranges are intentionally kept in the projection
+                    // used by the standard basemaps. They are hidden in Arctic
+                    // View instead of being distorted outside the GIBS domain.
+                    featureProjection: MERCATOR_PROJECTION
                 });
 
-                // make sure layer is on map. If it is already, remove all features before loading new ones
-                var modernRangeSource = new ol.source.Vector({});
                 // define layer style
                 var modernRangeStyle = new ol.style.Style({
                   stroke: new ol.style.Stroke({
@@ -42,31 +66,37 @@
                     color: 'rgba(203, 24, 29, 0.1)'
                   })
                 });
-                
-                dojo.config.map.getLayers().forEach(function (layer) {
-                  if (layer.get("id") == "ModernRange") {
-                    layer.getSource().clear();
-                    dojo.config.map.removeLayer(layer);
-                  } else {
-                    var modernRangeLayer = new ol.layer.Vector({
-                      source: modernRangeSource,
-                      style: modernRangeStyle,
-                      properties: {
-                        id: "ModernRange"
-                      }
+
+                // Keep exactly one Modern Range layer. The previous loop added
+                // one layer for every unrelated map layer and made the shared
+                // geometry get reprojected repeatedly during a view switch.
+                var modernRangeLayer = getModernRangeLayer();
+                if (!modernRangeLayer) {
+                    modernRangeLayer = new ol.layer.Vector({
+                        source: new ol.source.Vector({}),
+                        style: modernRangeStyle,
+                        properties: {
+                            id: "ModernRange",
+                            reprojectOnViewChange: false
+                        }
                     });
                     dojo.config.map.addLayer(modernRangeLayer);
-                  }
-                });
+                }
 
                 // add new range
+                var modernRangeSource = modernRangeLayer.getSource();
+                modernRangeSource.clear();
                 modernRangeSource.addFeatures(features);
-                var modernRangeLayerExtent = modernRangeSource.getExtent();
-                dojo.config.map.getView().fit(modernRangeLayerExtent, { duration: 1000 });
-                //modernRangeStandby.hide();
 
                 // make sure checkbox is checked.
                 this.display.set("checked", true);
+                updateModernRangeVisibility(true);
+
+                // Do not move an Arctic View to an out-of-domain range.
+                if (modernRangeCanDisplay()) {
+                    var modernRangeLayerExtent = modernRangeSource.getExtent();
+                    dojo.config.map.getView().fit(modernRangeLayerExtent, { duration: 1000 });
+                }
             } catch (e) {
                 alert("Error in form/Toolbar.modernRangeLoaded: " + e.message);
             }
@@ -374,14 +404,29 @@
                                 // listen for modern ranges to be shown and hidden
                                 topic.subscribe("neotoma/ModernRange/DisplayChanged", function () {
                                     var display = arguments[0];
-                                    var modernRangeLayer = null;
-                                    dojo.config.map.getLayers().forEach(function (layer) {
-                                      if (layer.get("id") == "ModernRange") {
-                                        modernRangeLayer = layer;
-                                        modernRangeLayer.setVisible(display);
-                                      }
-                                    });
+                                    updateModernRangeVisibility(display);
                                 });
+
+                                // Modern Ranges are not meaningful against the
+                                // limited EPSG:3413 GIBS map. Keep the user's
+                                // Display choice, but disable and hide it until
+                                // the standard view is restored.
+                                topic.subscribe("neotoma/map/ViewModeApplied", function (viewState) {
+                                    var isArctic = viewState.mode === "arctic";
+                                    form.display.set("disabled", isArctic);
+                                    form.display.set(
+                                        "title",
+                                        isArctic ? "Modern Ranges are available in Standard View only." : ""
+                                    );
+                                    updateModernRangeVisibility(form.display.get("checked"));
+                                });
+
+                                var startsInArctic = !modernRangeCanDisplay();
+                                form.display.set("disabled", startsInArctic);
+                                form.display.set(
+                                    "title",
+                                    startsInArctic ? "Modern Ranges are available in Standard View only." : ""
+                                );
                             }
                             dlg.show();
                         } catch (e) {
@@ -661,4 +706,3 @@
             }
         });
     });
-    

@@ -1,5 +1,5 @@
-﻿define(["dojo/_base/lang", "dojo/topic", "dijit/registry","neotoma/app/neotoma", "amagimap/util/url", "dojo/_base/array", "dojo/_base/Color", "dojo/colors"],
-    function (lang, topic, registry, neotoma, urlUtil, array, Color, colors) {
+﻿define(["dojo/_base/lang", "dojo/topic", "dijit/registry","neotoma/app/neotoma", "amagimap/util/url", "dojo/_base/array", "dojo/_base/Color", "dojo/colors", "neotoma/util/MapViewManager"],
+    function (lang, topic, registry, neotoma, urlUtil, array, Color, colors, MapViewManager) {
         var dropCancel = function (e) {
             if (e.preventDefault) e.preventDefault(); // required by FF + Safari
             e.dataTransfer.dropEffect = 'copy'; // tells the browser what drop effect is allowed here
@@ -136,7 +136,9 @@
                               visible: true,
                               title: 'OSMStandard',
                               properties: {
-                                id: 'OSMStandard'
+                                id: 'OSMStandard',
+                                baseLayer: true,
+                                projection: 'EPSG:3857'
                               }
                              
                             });
@@ -153,7 +155,9 @@
                               visible: false,
                               title: 'ESRIWorldTopo',
                               properties: {
-                                id: 'ESRIWorldTopo'
+                                id: 'ESRIWorldTopo',
+                                baseLayer: true,
+                                projection: 'EPSG:3857'
                               }
                             });
                             // ESRI satellite imagery layer
@@ -167,13 +171,19 @@
                               visible: false,
                               title: 'ESRISatellite',
                               properties: {
-                                id: 'ESRISatellite'
+                                id: 'ESRISatellite',
+                                baseLayer: true,
+                                projection: 'EPSG:3857'
                               }
                             });
 
                             dojo.config.map.addLayer(openStreetMapStandard);
                             dojo.config.map.addLayer(esriWorldTopo);
                             dojo.config.map.addLayer(satelliteImagery);
+
+                            dojo.config.app.mapViewManager = new MapViewManager({
+                              map: dojo.config.map
+                            });
 
                             // listen for new search results.
                             topic.subscribe("neotoma/search/NewResult", lang.hitch(this, function () {
