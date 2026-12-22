@@ -1,5 +1,5 @@
-﻿define(["dojo/_base/declare", "dijit/layout/ContentPane", "dijit/_TemplatedMixin", "dojo/text!./template/space.html", "dijit/_WidgetsInTemplateMixin", "dojo/request/script", "dojo/_base/lang", "dojo/topic", "dijit/registry", "dojo/store/Memory", "dojo/keys", "dojo/_base/array", "dojo/dom-class", "dojo/_base/config", "dojo/dom-style", "dijit/form/FilteringSelect", "dijit/form/Form", "dijit/layout/StackContainer", "dijit/form/RadioButton", "dijit/form/NumberTextBox", "neotoma/search/Shape"],
-    function (declare, ContentPane, _TemplatedMixin, template, _WidgetsInTemplateMixin, script, lang, topic, registry, Memory, keys, array, domClass, config, domStyle) {
+﻿define(["dojo/_base/declare", "dijit/layout/ContentPane", "dijit/_TemplatedMixin", "dojo/text!./template/space.html", "dijit/_WidgetsInTemplateMixin", "dojo/request/script", "dojo/_base/lang", "dojo/topic", "dijit/registry", "dojo/store/Memory", "dojo/keys", "dojo/_base/array", "dojo/dom-class", "dojo/_base/config", "dojo/dom-style", "dijit/form/FilteringSelect", "dijit/form/Form", "dijit/layout/StackContainer", "dijit/form/RadioButton", "dijit/form/NumberTextBox", "neotoma/search/Shape", "neotoma/util/SpatialQueryGeometry"],
+    function (declare, ContentPane, _TemplatedMixin, template, _WidgetsInTemplateMixin, script, lang, topic, registry, Memory, keys, array, domClass, config, domStyle, FilteringSelect, Form, StackContainer, RadioButton, NumberTextBox, Shape, SpatialQueryGeometry) {
         // define widget
         return declare([ContentPane, _TemplatedMixin, _WidgetsInTemplateMixin], {
             templateString: template,
@@ -203,9 +203,11 @@
                             // get map extent, transform/format geom, send request
                             var formatter = new ol.format.WKT();
                             var extent = dojo.config.map.getView().calculateExtent(dojo.config.map.getSize());
-                            var transformedExtent = new ol.proj.transformExtent(extent, 'EPSG:3857', 'EPSG:4326');
-                            var extentGeom = new ol.geom.Polygon.fromExtent(transformedExtent);
-                            response["bbox"] = formatter.writeGeometry(extentGeom);
+                            var transformedExtentGeometry = SpatialQueryGeometry.extentToWgs84(
+                                extent,
+                                dojo.config.map.getView().getProjection()
+                            );
+                            response["bbox"] = formatter.writeGeometry(transformedExtentGeometry);
 
                             break;
                         case "shape":
@@ -222,18 +224,11 @@
                                   layer.getSource().getFeatures().forEach(function (feature) {
                                     // get circle feature, transform to polygon, format geometry, send request
                                     var formatter = new ol.format.WKT();
-                                    var polygonGeom;
-                                    if (feature.getGeometry().getType() === "Circle") {
-
-                                      var circleGeom = feature.getGeometry().transform('EPSG:3857', 'EPSG:4326');
-                                      polygonGeom = new ol.geom.Polygon.fromCircle(circleGeom);
-                                      
-                                      response["wkt"] = formatter.writeGeometry(polygonGeom);
-                                      
-                                    } else if (feature.getGeometry().getType() === "Polygon") {
-                                      polygonGeom = feature.getGeometry().transform('EPSG:3857', 'EPSG:4326');
-                                      response["wkt"] = formatter.writeGeometry(polygonGeom);
-                                    }
+                                    var polygonGeom = SpatialQueryGeometry.geometryToWgs84(
+                                        feature.getGeometry(),
+                                        dojo.config.map.getView().getProjection()
+                                    );
+                                    response["wkt"] = formatter.writeGeometry(polygonGeom);
                                   });
                                 }
                               }
@@ -296,4 +291,4 @@
             }
         });
     });
-    
+

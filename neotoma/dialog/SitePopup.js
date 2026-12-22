@@ -123,7 +123,11 @@
                     case "zoomToSite":
                         // get site, create geom, zoom to location
                         var site = this.sites[this.siteIndex];
-                        var siteGeom = new ol.geom.Point(ol.proj.transform([site.attributes.longitude, site.attributes.latitude], 'EPSG:4326', 'EPSG:3857'));
+                        var siteGeom = new ol.geom.Point(ol.proj.transform(
+                            [site.attributes.longitude, site.attributes.latitude],
+                            'EPSG:4326',
+                            dojo.config.map.getView().getProjection()
+                        ));
                         dojo.config.map.getView().fit(siteGeom, { duration: 1000, maxZoom: 14 });
                         
                         break;
@@ -145,7 +149,11 @@
 
                             // create bbox
                             var bounds = ol.extent.boundingExtent([[atts.longitudewest, atts.latitudesouth], [atts.longitudeeast, atts.latitudenorth]]);
-                            bounds = ol.proj.transformExtent(bounds, ol.proj.get('EPSG:4326'), ol.proj.get('EPSG:3857'));
+                            bounds = ol.proj.transformExtent(
+                                bounds,
+                                ol.proj.get('EPSG:4326'),
+                                dojo.config.map.getView().getProjection()
+                            );
                             
                             // find layer. Create if doesn't exist
                             if (this.bbLayer == null) {

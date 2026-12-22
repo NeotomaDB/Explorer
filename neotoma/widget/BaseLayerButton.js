@@ -1,18 +1,15 @@
-﻿define(["dojo/_base/declare", "dijit/form/ComboButton", "dojo/_base/lang", "dojo/topic", "dojo/_base/array", "dijit/registry", "dojo/dom-style", "dijit/DropDownMenu", "dijit/RadioMenuItem"],
-    function (declare, ComboButton, lang, topic, array, registry, domStyle, DropDownMenu, RadioMenuItem) {
-        var setBaseLayer = function (name) {
-          // get layers, set layer id = name visibile
-          dojo.config.map.getLayers().forEach(function (layer) {
-            if (layer.get("id") == name) {
-              layer.setVisible(true);
-              layer.setZIndex(0);
+﻿define(["dojo/_base/declare", "dijit/form/ComboButton", "dojo/topic", "dijit/DropDownMenu", "dijit/RadioMenuItem", "dijit/MenuSeparator"],
+    function (declare, ComboButton, topic, DropDownMenu, RadioMenuItem, MenuSeparator) {
+        var changeViewMode = function (checked, mode, basemap) {
+            if (!checked) {
+                return;
             }
-            else if (!(layer instanceof ol.layer.Vector)) {
-              layer.setVisible(false);
-            }
-          });
-        }
 
+            topic.publish("neotoma/map/ViewModeChanged", {
+                mode: mode,
+                basemap: basemap
+            });
+        };
 
         // define widget
         return declare([ComboButton], {
@@ -29,8 +26,8 @@
                     group: "map",
                     checked: true,
                     label: "OSM Standard",
-                    onChange: function () {
-                        setBaseLayer("OSMStandard");
+                    onClick: function () {
+                        changeViewMode(true, "mercator", "OSMStandard");
                     }
                 }));
 
@@ -38,8 +35,8 @@
                     name: "esri.worldtopo",
                     group: "map",
                     label: "ESRI World Topo",
-                    onChange: function () {
-                        setBaseLayer("ESRIWorldTopo");
+                    onClick: function () {
+                        changeViewMode(true, "mercator", "ESRIWorldTopo");
                     }
                 }));
 
@@ -47,8 +44,19 @@
                     name: "esri.satellite",
                     group: "map",
                     label: "ESRI Satellite",
-                    onChange: function () {
-                        setBaseLayer("ESRISatellite");
+                    onClick: function () {
+                        changeViewMode(true, "mercator", "ESRISatellite");
+                    }
+                }));
+
+                dropDown.addChild(new MenuSeparator());
+
+                dropDown.addChild(new RadioMenuItem({
+                    name: "arctic.view",
+                    group: "map",
+                    label: "Arctic View",
+                    onClick: function () {
+                        changeViewMode(true, "arctic");
                     }
                 }));
 
@@ -57,4 +65,3 @@
             }
         });
     });
-    
