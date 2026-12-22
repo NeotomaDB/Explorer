@@ -8,8 +8,8 @@
 	<div data-dojo-attach-point="containerNode" class="dijitDialogPaneContent">
         <div data-dojo-type="dijit/Toolbar" class="sitePopupToolbar">
             <span name="advancedSearch" title="Advanced search" data-dojo-props="showLabel:true, iconClass:'advSearchButtonIcon'"></span>
-            <button type="button" name="toggleSections" title="Expand/Collapse all sections" data-dojo-props="showLabel:false, iconClass:'toggleButtonIcon'" data-dojo-type="dijit/form/Button" data-dojo-attach-event="onClick:toolbarClick"></button>
-            <button type="button" name="clearAll" title="Clear all" data-dojo-props="showLabel:false, iconClass:'clearAllButtonIcon'" data-dojo-type="dijit/form/Button" data-dojo-attach-event="onClick:toolbarClick"></button>
+            <button type="button" name="toggleSections" title="Expand/Collapse all sections" data-dojo-props="showLabel:false, iconClass:'toggleButtonIcon'" data-dojo-type="dijit/form/Button" data-dojo-attach-point="toggleSectionsButton" data-dojo-attach-event="onClick:toolbarClick"></button>
+            <button type="button" name="clearAll" title="Clear all" data-dojo-props="showLabel:false, iconClass:'clearAllButtonIcon'" data-dojo-type="dijit/form/Button" data-dojo-attach-point="clearAllButton" data-dojo-attach-event="onClick:toolbarClick"></button>
         </div>
         <div data-dojo-type="dijit/layout/StackContainer" data-dojo-attach-point="forms">
             <div data-dojo-type="dijit/layout/ContentPane" data-dojo-attach-point="advancedPane">
@@ -20,6 +20,7 @@
                             <select data-dojo-type="dijit/form/FilteringSelect" data-dojo-props="style:'width:198px', required:false, searchAttr:'datasettype', invalidMessage:'Not a valid dataset type.'" data-dojo-attach-point="datasetType" data-dojo-attach-event="onChange:datasetTypeChanged"></select>
                         </td>
                     </tr>
+                    <tr data-dojo-attach-point="databaseRowPlaceholder"></tr>
                 </table>
                 <div data-dojo-type="dijit/TitlePane" data-dojo-props="title:'Taxa', open:true" data-dojo-attach-point="taxaTitlePane" >
                     <div data-dojo-type="neotoma/search/Taxa" data-dojo-attach-point="taxaPane"></div>
